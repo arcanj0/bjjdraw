@@ -4,9 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light">
-  <title>BJJ Blue Belt Exam — Technique Draw</title>
-
-  <!-- Draw requirements from the provided examination specification. :contentReference[oaicite:0]{index=0} -->
+  <title>BJJ Exam — Technique Draw</title>
 
   <style>
     :root {
@@ -26,6 +24,7 @@
       --half-guard: #F3D25A;
       --takedown: #4CA99F;
       --guard-attacks: #EBA05B;
+      --leg-locks: #AA8AD8;
 
       --primary: #162832;
       --primary-hover: #223b49;
@@ -162,6 +161,28 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 28px;
+    }
+
+    .belt-control {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px 12px;
+      margin-bottom: 4px;
+      color: #33414c;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .belt-control select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: inherit;
+      font: inherit;
     }
 
     .primary-button {
@@ -410,6 +431,13 @@
       background: var(--category-color);
     }
 
+    .brown-only {
+      margin: 0 0 9px;
+      color: #66462f;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+
     .secondary-controls {
       display: flex;
       flex-wrap: wrap;
@@ -561,7 +589,8 @@
       font-weight: 800;
     }
 
-    button:focus-visible {
+    button:focus-visible,
+    select:focus-visible {
       outline: 3px solid rgba(65, 125, 162, 0.34);
       outline-offset: 3px;
     }
@@ -826,6 +855,11 @@
         background: #555 !important;
       }
 
+      .brown-only {
+        margin-bottom: 2mm;
+        color: #000;
+      }
+
       .distribution {
         margin: 6mm 0 0;
         padding: 4mm;
@@ -882,10 +916,10 @@
     <header class="app-header">
       <div class="eyebrow">Examination Tool</div>
 
-      <h1>BJJ BLUE BELT EXAM</h1>
-      <p class="subtitle">Technique Draw</p>
+      <h1>BJJ EXAM DRAW</h1>
+      <p class="subtitle" id="examTitle">White → Blue</p>
 
-      <p class="intro">
+      <p class="intro" id="examIntro">
         Randomly draw 5 techniques from the 30-technique examination list.
       </p>
 
@@ -901,6 +935,16 @@
         class="action-area"
         aria-label="Exam draw controls"
       >
+        <div class="belt-control">
+          <label for="currentBelt">Current belt</label>
+          <select id="currentBelt" aria-describedby="examTitle examIntro">
+            <option value="white" selected>White</option>
+            <option value="blue">Blue</option>
+            <option value="purple">Purple</option>
+            <option value="brown">Brown</option>
+          </select>
+        </div>
+
         <button
           class="primary-button"
           id="drawButton"
@@ -1083,7 +1127,7 @@
           ></span>
           <span>
             <span class="legend-color-name">Blue-green:</span>
-            Takedown / submission
+            <span id="takedownLegend">Takedown / submission</span>
           </span>
         </div>
 
@@ -1097,7 +1141,20 @@
           ></span>
           <span>
             <span class="legend-color-name">Orange:</span>
-            Guard attacks / transitions
+            <span id="attacksLegend">Guard attacks / transitions</span>
+          </span>
+        </div>
+
+        <div
+          class="legend-item"
+          id="legLocksLegend"
+          style="--category-color: var(--leg-locks)"
+          hidden
+        >
+          <span class="legend-swatch" aria-hidden="true"></span>
+          <span>
+            <span class="legend-color-name">Purple:</span>
+            Leg locks
           </span>
         </div>
       </div>
@@ -1107,7 +1164,7 @@
   <script>
     "use strict";
 
-    const techniques = [
+    const whiteTechniques = [
       {
         id: 1,
         name: "Self-defense against a lateral punch with a takedown (Osoto Gari), finishing with Knee-on-Belly.",
@@ -1260,24 +1317,193 @@
       }
     ];
 
+    const upperTechniques = [
+      {
+        id: 1,
+        name: "Self-defense against a rear hair grab.",
+        category: "Self-defense"
+      },
+      {
+        id: 2,
+        name: "De La Riva sweep, controlling sleeve and collar, moving forward.",
+        category: "Sweeps"
+      },
+      {
+        id: 3,
+        name: "Counter-attack to a single leg takedown (sumi gaeshi), landing in mount and finishing with a wrist lock.",
+        category: "Takedowns"
+      },
+      {
+        id: 4,
+        name: "From open guard, transition to a leg lock, combining with a Foot Americana.",
+        category: "Leg locks"
+      },
+      {
+        id: 5,
+        name: "From a guard pass, establish side control and finish with a clock choke from the top.",
+        category: "Guard passing"
+      },
+      {
+        id: 6,
+        name: "From top half guard, apply the berimbolo, take the back, and finish with a rear naked choke.",
+        category: "Half guard"
+      },
+      {
+        id: 7,
+        name: "From lasso guard, transition to X-guard, sweep, take the back, and finish with an arm lock.",
+        category: "Sweeps"
+      },
+      {
+        id: 8,
+        name: "From half guard with knee shield, pummel to the back, forcing the opponent to turtle position, and finish with a side Ezekiel choke.",
+        category: "Half guard"
+      },
+      {
+        id: 9,
+        name: "Self-defense against a front bear hug under the arms.",
+        category: "Self-defense"
+      },
+      {
+        id: 10,
+        name: "From lasso guard, sweep by reaching under the leg and finish with a biceps slicer.",
+        category: "Sweeps",
+        brownOnly: true
+      },
+      {
+        id: 11,
+        name: "From standing, apply an arm drag, take the opponent down, establish knee on belly, and finish using the opponent’s own lapel.",
+        category: "Takedowns"
+      },
+      {
+        id: 12,
+        name: "From standing, pull guard, transition to 50/50, and finish with a heel hook.",
+        category: "Leg locks",
+        brownOnly: true
+      },
+      {
+        id: 13,
+        name: "From guard, apply an arm drag, secure back control, and finish with a bow and arrow choke, stepping over the head.",
+        category: "Attacks / transitions"
+      },
+      {
+        id: 14,
+        name: "Apply the seoi nage takedown and finish with an arm lock.",
+        category: "Takedowns"
+      },
+      {
+        id: 15,
+        name: "From spider guard, sweep and transition to a triangle choke.",
+        category: "Sweeps"
+      },
+      {
+        id: 16,
+        name: "From guard against a standing opponent, cross the legs behind the opponent’s knee, sweep to mount, and finish with a cross choke.",
+        category: "Sweeps"
+      },
+      {
+        id: 17,
+        name: "As the opponent passes your guard, apply a baseball bat choke.",
+        category: "Attacks / transitions"
+      },
+      {
+        id: 18,
+        name: "During a standing guard pass, transition to a leg lock.",
+        category: "Leg locks",
+        brownOnly: true
+      },
+      {
+        id: 19,
+        name: "From standing, apply kata guruma, pass directly to knee on belly, and finish with your own lapel choke.",
+        category: "Takedowns"
+      },
+      {
+        id: 20,
+        name: "As the opponent passes your guard, apply an anaconda choke.",
+        category: "Attacks / transitions"
+      },
+      {
+        id: 21,
+        name: "From butterfly guard, sweep controlling one arm, mount, and finish with kata gatame (arm triangle choke).",
+        category: "Sweeps"
+      },
+      {
+        id: 22,
+        name: "Self-defense against a handshake, finishing with a wrist lock.",
+        category: "Self-defense"
+      },
+      {
+        id: 23,
+        name: "From deep half guard, sweep by kicking the opponent’s leg.",
+        category: "Half guard"
+      },
+      {
+        id: 24,
+        name: "De La Riva sweep, controlling arm and leg, moving backward.",
+        category: "Sweeps"
+      },
+      {
+        id: 25,
+        name: "From closed guard, apply a choke using your own lapel.",
+        category: "Attacks / transitions"
+      },
+      {
+        id: 26,
+        name: "From standing, throw a jab and cross, use a front kick to create distance, and finish with a double leg takedown.",
+        category: "Takedowns"
+      },
+      {
+        id: 27,
+        name: "From guard, apply an omoplata, finishing with a lapel or collar choke without releasing the omoplata arm.",
+        category: "Attacks / transitions"
+      },
+      {
+        id: 28,
+        name: "Pull guard; with the opponent still standing, cross their leg over your chest and finish with a straight ankle lock.",
+        category: "Leg locks"
+      },
+      {
+        id: 29,
+        name: "While passing the guard with a Little Bucket, finish with a choke.",
+        category: "Guard passing"
+      },
+      {
+        id: 30,
+        name: "From side control, transition to knee on belly and finish with a violin arm lock (reverse arm lock) on the opposite arm.",
+        category: "Attacks / transitions"
+      }
+    ];
+
+    const upperTechniquesForBlueAndPurple = upperTechniques.filter(
+      (technique) => !technique.brownOnly
+    );
+
+    const exams = {
+      white: { title: "White → Blue", pool: whiteTechniques },
+      blue: { title: "Blue → Purple", pool: upperTechniquesForBlueAndPurple },
+      purple: { title: "Purple → Brown", pool: upperTechniquesForBlueAndPurple },
+      brown: { title: "Current Brown Belt", pool: upperTechniques }
+    };
+
     const categoryColors = {
       "Self-defense": "#D99BC1",
       "Sweeps": "#74C477",
       "Guard passing": "#67B9DF",
       "Half guard": "#F3D25A",
       "Takedown / submission": "#4CA99F",
-      "Guard attacks / transitions": "#EBA05B"
+      "Takedowns": "#4CA99F",
+      "Guard attacks / transitions": "#EBA05B",
+      "Attacks / transitions": "#EBA05B",
+      "Leg locks": "#AA8AD8"
     };
 
-    const categoryOrder = [
-      "Self-defense",
-      "Sweeps",
-      "Guard passing",
-      "Half guard",
-      "Takedown / submission",
-      "Guard attacks / transitions"
-    ];
+    const categoryOrder = Object.keys(categoryColors);
 
+    const currentBeltSelect = document.getElementById("currentBelt");
+    const examTitle = document.getElementById("examTitle");
+    const examIntro = document.getElementById("examIntro");
+    const takedownLegend = document.getElementById("takedownLegend");
+    const attacksLegend = document.getElementById("attacksLegend");
+    const legLocksLegend = document.getElementById("legLocksLegend");
     const drawButton = document.getElementById("drawButton");
     const clearButton = document.getElementById("clearButton");
     const printButton = document.getElementById("printButton");
@@ -1356,11 +1582,10 @@
     }
 
     /**
-     * Treat all 30 techniques as the primary random population.
-     * Categories are not chosen first.
+     * Build a uniform candidate by shuffling the eligible pool.
      */
-    function generateCandidateDraw() {
-      const shuffled = shuffleArray([...techniques]);
+    function generateCandidateDraw(pool) {
+      const shuffled = shuffleArray([...pool]);
       return shuffled.slice(0, 5);
     }
 
@@ -1411,9 +1636,9 @@
     /**
      * Rejection sampling:
      * repeatedly creates a random five-technique candidate from
-     * the complete technique pool until the diversity rules pass.
+     * the eligible pool until the diversity rules pass.
      */
-    function generateDraw() {
+    function generateDraw(pool) {
       const maxAttempts = 10000;
 
       for (
@@ -1421,7 +1646,7 @@
         attempt <= maxAttempts;
         attempt += 1
       ) {
-        const candidate = generateCandidateDraw();
+        const candidate = generateCandidateDraw(pool);
 
         if (isValidDraw(candidate)) {
           return candidate;
@@ -1440,6 +1665,7 @@
     }
 
     function setControlsDisabled(disabled) {
+      currentBeltSelect.disabled = disabled;
       drawButton.disabled = disabled;
       clearButton.disabled = disabled;
       printButton.disabled = disabled;
@@ -1450,7 +1676,7 @@
      * Visual-only shuffle animation.
      * The actual final draw is calculated before this starts.
      */
-    async function animateDraw() {
+    async function animateDraw(pool) {
       const reducedMotion = reducedMotionQuery.matches;
 
       statusElement.classList.remove("error");
@@ -1460,22 +1686,22 @@
         return;
       }
 
-      shufflePanel.hidden = false;
-
       const animationDuration = 1150;
       const cycleInterval = 68;
       const startTime = performance.now();
 
+      function showRandomTechnique() {
+        const technique = pool[getRandomInt(pool.length)];
+        shuffleNumber.textContent = `#${technique.id}`;
+        shuffleDescription.textContent = technique.name;
+      }
+
+      showRandomTechnique();
+      shufflePanel.hidden = false;
+
       await new Promise((resolve) => {
         const intervalId = window.setInterval(() => {
-          const randomTechnique =
-            techniques[getRandomInt(techniques.length)];
-
-          shuffleNumber.textContent =
-            `#${randomTechnique.id}`;
-
-          shuffleDescription.textContent =
-            randomTechnique.name;
+          showRandomTechnique();
 
           if (
             performance.now() - startTime >=
@@ -1501,7 +1727,8 @@
 
       article.setAttribute(
         "aria-label",
-        `Technique ${slotNumber}: number ${technique.id}. ${technique.name}. Category: ${technique.category}.`
+        `Technique ${slotNumber}: number ${technique.id}. ${technique.name} Category: ${technique.category}.` +
+          (technique.brownOnly ? " Brown belt only." : "")
       );
 
       const topLine = document.createElement("div");
@@ -1525,11 +1752,16 @@
       category.className = "category-badge";
       category.textContent = technique.category;
 
-      article.append(
-        topLine,
-        description,
-        category
-      );
+      article.append(topLine, description);
+
+      if (technique.brownOnly) {
+        const restriction = document.createElement("p");
+        restriction.className = "brown-only";
+        restriction.textContent = "Brown belt only";
+        article.append(restriction);
+      }
+
+      article.append(category);
 
       return article;
     }
@@ -1647,6 +1879,7 @@
         return;
       }
 
+      const { pool } = exams[currentBeltSelect.value];
       isDrawing = true;
       setControlsDisabled(true);
 
@@ -1655,18 +1888,16 @@
       distributionList.replaceChildren();
       resultsSection.hidden = true;
 
-      let finalDraw;
-
       try {
         /*
          * IMPORTANT:
          * The final result is generated before animation begins.
          * Animation is purely visual and cannot affect the draw.
          */
-        finalDraw = generateDraw();
+        const finalDraw = generateDraw(pool);
         currentDrawTime = new Date();
 
-        await animateDraw();
+        await animateDraw(pool);
 
         currentDraw = finalDraw;
 
@@ -1717,8 +1948,21 @@
 
       drawButton.textContent =
         "DRAW 5 TECHNIQUES";
+    }
 
-      drawButton.focus();
+    function updateExam() {
+      const belt = currentBeltSelect.value;
+      const { title, pool } = exams[belt];
+      const isWhite = belt === "white";
+
+      clearDraw();
+      examTitle.textContent = title;
+      examIntro.textContent =
+        `Randomly draw 5 techniques from ${pool.length} eligible techniques.`;
+      document.title = `${title} — BJJ Exam Draw`;
+      takedownLegend.textContent = isWhite ? "Takedown / submission" : "Takedowns";
+      attacksLegend.textContent = isWhite ? "Guard attacks / transitions" : "Attacks / transitions";
+      legLocksLegend.hidden = isWhite;
     }
 
     function isFullscreenActive() {
@@ -1781,10 +2025,13 @@
       performDraw
     );
 
-    clearButton.addEventListener(
-      "click",
-      clearDraw
-    );
+    currentBeltSelect.addEventListener("change", updateExam);
+    updateExam();
+
+    clearButton.addEventListener("click", () => {
+      clearDraw();
+      drawButton.focus();
+    });
 
     printButton.addEventListener(
       "click",
