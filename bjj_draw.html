@@ -164,25 +164,87 @@
     }
 
     .belt-control {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 7px 12px;
-      margin-bottom: 4px;
+      min-width: 0;
+      margin: 0 0 8px;
+      padding: 0;
+      border: 0;
       color: #33414c;
       font-size: 0.9rem;
       font-weight: 750;
     }
 
-    .belt-control select {
-      min-height: 42px;
+    .belt-control legend {
+      margin: 0 auto 9px;
+      padding: 0;
+    }
+
+    .belt-options {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(84px, 1fr));
+      gap: 10px;
+    }
+
+    .belt-button {
+      --belt-color: #fff;
+      --belt-text: #293741;
+
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
       padding: 8px 12px;
-      border: 1px solid var(--border-strong);
+      border: 1px solid var(--belt-border, transparent);
       border-radius: 10px;
-      background: var(--surface);
-      color: inherit;
-      font: inherit;
+      background: var(--belt-color);
+      color: var(--belt-text);
+      cursor: pointer;
+    }
+
+    .belt-button--white {
+      --belt-border: #9ba8b3;
+    }
+
+    .belt-button--blue {
+      --belt-color: #285a9e;
+      --belt-text: #fff;
+    }
+
+    .belt-button--purple {
+      --belt-color: #6a4298;
+      --belt-text: #fff;
+    }
+
+    .belt-button--brown {
+      --belt-color: #784b34;
+      --belt-text: #fff;
+    }
+
+    .belt-button input:checked + .belt-check {
+      visibility: visible;
+    }
+
+    .belt-button:has(input:checked) {
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--primary);
+    }
+
+    .belt-button:has(input:focus-visible) {
+      outline: 2px dashed var(--primary);
+      outline-offset: 5px;
+    }
+
+    .belt-button:has(input:disabled) {
+      cursor: wait;
+    }
+
+    .belt-check {
+      flex: 0 0 7px;
+      height: 11px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      transform: rotate(45deg) translateY(-1px);
+      visibility: hidden;
     }
 
     .primary-button {
@@ -589,8 +651,7 @@
       font-weight: 800;
     }
 
-    button:focus-visible,
-    select:focus-visible {
+    button:focus-visible {
       outline: 3px solid rgba(65, 125, 162, 0.34);
       outline-offset: 3px;
     }
@@ -692,6 +753,10 @@
     }
 
     @media (max-width: 430px) {
+      .belt-options {
+        grid-template-columns: repeat(2, minmax(100px, 1fr));
+      }
+
       .legend-grid {
         grid-template-columns: 1fr;
       }
@@ -935,15 +1000,31 @@
         class="action-area"
         aria-label="Exam draw controls"
       >
-        <div class="belt-control">
-          <label for="currentBelt">Current belt</label>
-          <select id="currentBelt" aria-describedby="examTitle examIntro">
-            <option value="white" selected>White</option>
-            <option value="blue">Blue</option>
-            <option value="purple">Purple</option>
-            <option value="brown">Brown</option>
-          </select>
-        </div>
+        <fieldset class="belt-control" id="currentBelt" aria-describedby="examTitle examIntro">
+          <legend>Current belt</legend>
+          <div class="belt-options">
+            <label class="belt-button belt-button--white">
+              <input class="visually-hidden" type="radio" name="currentBelt" value="white" checked>
+              <span class="belt-check" aria-hidden="true"></span>
+              White
+            </label>
+            <label class="belt-button belt-button--blue">
+              <input class="visually-hidden" type="radio" name="currentBelt" value="blue">
+              <span class="belt-check" aria-hidden="true"></span>
+              Blue
+            </label>
+            <label class="belt-button belt-button--purple">
+              <input class="visually-hidden" type="radio" name="currentBelt" value="purple">
+              <span class="belt-check" aria-hidden="true"></span>
+              Purple
+            </label>
+            <label class="belt-button belt-button--brown">
+              <input class="visually-hidden" type="radio" name="currentBelt" value="brown">
+              <span class="belt-check" aria-hidden="true"></span>
+              Brown
+            </label>
+          </div>
+        </fieldset>
 
         <button
           class="primary-button"
@@ -1498,7 +1579,7 @@
 
     const categoryOrder = Object.keys(categoryColors);
 
-    const currentBeltSelect = document.getElementById("currentBelt");
+    const currentBeltControl = document.getElementById("currentBelt");
     const examTitle = document.getElementById("examTitle");
     const examIntro = document.getElementById("examIntro");
     const takedownLegend = document.getElementById("takedownLegend");
@@ -1665,7 +1746,7 @@
     }
 
     function setControlsDisabled(disabled) {
-      currentBeltSelect.disabled = disabled;
+      currentBeltControl.disabled = disabled;
       drawButton.disabled = disabled;
       clearButton.disabled = disabled;
       printButton.disabled = disabled;
@@ -1879,7 +1960,7 @@
         return;
       }
 
-      const { pool } = exams[currentBeltSelect.value];
+      const { pool } = exams[currentBeltControl.querySelector(":checked").value];
       isDrawing = true;
       setControlsDisabled(true);
 
@@ -1951,7 +2032,7 @@
     }
 
     function updateExam() {
-      const belt = currentBeltSelect.value;
+      const belt = currentBeltControl.querySelector(":checked").value;
       const { title, pool } = exams[belt];
       const isWhite = belt === "white";
 
@@ -2025,7 +2106,7 @@
       performDraw
     );
 
-    currentBeltSelect.addEventListener("change", updateExam);
+    currentBeltControl.addEventListener("change", updateExam);
     updateExam();
 
     clearButton.addEventListener("click", () => {
