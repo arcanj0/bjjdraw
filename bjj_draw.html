@@ -493,7 +493,7 @@
       background: var(--category-color);
     }
 
-    .brown-only {
+    .belt-restriction {
       margin: 0 0 9px;
       color: #66462f;
       font-size: 0.76rem;
@@ -920,7 +920,7 @@
         background: #555 !important;
       }
 
-      .brown-only {
+      .belt-restriction {
         margin-bottom: 2mm;
         color: #000;
       }
@@ -1448,7 +1448,7 @@
         id: 10,
         name: "From lasso guard, sweep by reaching under the leg and finish with a biceps slicer.",
         category: "Sweeps",
-        brownOnly: true
+        requiresPurpleBelt: true
       },
       {
         id: 11,
@@ -1459,7 +1459,7 @@
         id: 12,
         name: "From standing, pull guard, transition to 50/50, and finish with a heel hook.",
         category: "Leg locks",
-        brownOnly: true
+        requiresPurpleBelt: true
       },
       {
         id: 13,
@@ -1490,7 +1490,7 @@
         id: 18,
         name: "During a standing guard pass, transition to a leg lock.",
         category: "Leg locks",
-        brownOnly: true
+        requiresPurpleBelt: true
       },
       {
         id: 19,
@@ -1554,14 +1554,14 @@
       }
     ];
 
-    const upperTechniquesForBlueAndPurple = upperTechniques.filter(
-      (technique) => !technique.brownOnly
+    const upperTechniquesForBlue = upperTechniques.filter(
+      (technique) => !technique.requiresPurpleBelt
     );
 
     const exams = {
       white: { title: "White → Blue", pool: whiteTechniques },
-      blue: { title: "Blue → Purple", pool: upperTechniquesForBlueAndPurple },
-      purple: { title: "Purple → Brown", pool: upperTechniquesForBlueAndPurple },
+      blue: { title: "Blue → Purple", pool: upperTechniquesForBlue },
+      purple: { title: "Purple → Brown", pool: upperTechniques },
       brown: { title: "Current Brown Belt", pool: upperTechniques }
     };
 
@@ -1806,10 +1806,11 @@
         categoryColors[technique.category]
       );
 
+      const beltRestriction = technique.requiresPurpleBelt ? "Purple belt and above" : "";
       article.setAttribute(
         "aria-label",
         `Technique ${slotNumber}: number ${technique.id}. ${technique.name} Category: ${technique.category}.` +
-          (technique.brownOnly ? " Brown belt only." : "")
+          (beltRestriction ? ` ${beltRestriction}.` : "")
       );
 
       const topLine = document.createElement("div");
@@ -1835,10 +1836,10 @@
 
       article.append(topLine, description);
 
-      if (technique.brownOnly) {
+      if (beltRestriction) {
         const restriction = document.createElement("p");
-        restriction.className = "brown-only";
-        restriction.textContent = "Brown belt only";
+        restriction.className = "belt-restriction";
+        restriction.textContent = beltRestriction;
         article.append(restriction);
       }
 
